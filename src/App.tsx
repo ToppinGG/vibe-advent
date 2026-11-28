@@ -4,6 +4,8 @@ import DayModal from './components/DayModal.tsx'
 import { CALENDAR } from './data/days.ts'
 import { countdown, dayLabel, doorsOpenAt, parsePreview, unlockAt } from './lib/time.ts'
 import { loadOpened, saveOpened } from './lib/progress.ts'
+import Snow from './components/Snow.tsx'
+import Player from './components/Player.tsx'
 
 // ticks every second, but only while the countdown is on screen (before Dec 1)
 function useNow(active: boolean): number {
@@ -62,6 +64,8 @@ export default function App() {
 
   return (
     <div className="page">
+      <div className="bg" aria-hidden="true" />
+      <Snow />
       {preview !== null && (
         <p className="preview-bar" role="status">
           Preview mode: showing {preview} door{preview === 1 ? '' : 's'} open. Remove ?preview from the address to see the real calendar.
@@ -101,9 +105,13 @@ export default function App() {
 
       <footer className="foot">
         <p>Doors open at 12:00 AM Costa Rica time.</p>
+        <p className="credits">
+          Photos: Wikimedia Commons (public domain and CC0), snow crystals by Wilson Bentley, The Metropolitan Museum of Art. Music: United States Air Force bands, public domain.
+        </p>
       </footer>
 
       {entry && <DayModal entry={entry} onClose={closeModal} />}
+      <Player />
     </div>
   )
 }

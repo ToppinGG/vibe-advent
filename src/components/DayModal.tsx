@@ -2,6 +2,13 @@ import { useEffect, useRef } from 'react'
 import type { Day } from '../data/days.ts'
 import { dayLabel } from '../lib/time.ts'
 import { CloseIcon } from './icons.tsx'
+import Activity from './Activity.tsx'
+
+// header photo per format, all real photos from /public/img
+const BANNER: Record<string, string> = {
+  trivia: 'lights', riddle: 'sky', bingo: 'cookies', puzzle: 'sky', playlist: 'lights', santa: 'santa',
+  sphere: 'baubles', snowman: 'sky', spot: 'tree', meme: 'cookies', tree: 'tree', gingerbread: 'ginger',
+}
 
 interface Props {
   entry: Day
@@ -50,10 +57,11 @@ export default function DayModal({ entry, onClose }: Props) {
 
   return (
     <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" ref={panelRef}>
+      <div className="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="modal-title" ref={panelRef}>
         <button type="button" className="modal-close" onClick={onClose} aria-label="Close" ref={closeRef}>
           <CloseIcon />
         </button>
+        <div className="modal-banner" style={{ backgroundImage: `url(/img/${BANNER[format.key] ?? 'hero'}.jpg)` }} aria-hidden="true" />
         <p className="kicker">
           Day {day} // {dayLabel(day)} // {KIND_LABEL[format.kind]}
         </p>
@@ -61,7 +69,7 @@ export default function DayModal({ entry, onClose }: Props) {
           {format.title}
         </h2>
         <p className="modal-blurb">{format.blurb}</p>
-        <p className="modal-soon">This surprise is being prepared. Check back soon.</p>
+        <Activity format={format.key} day={day} />
       </div>
     </div>
   )
