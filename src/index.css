@@ -1,0 +1,310 @@
+/* vibe advent :: base system.
+   pine green + cream + cranberry + brass. flat, no radius, no shadows, no gradients.
+   structure comes from chamfered corners and thin lines (same family as the npt dashboard). */
+:root {
+  --pine: #0f2a20;
+  --pine-2: #17382c;
+  --pine-3: #0b1f17;
+  --cream: #f1e8d4;
+  --cream-dim: rgba(241, 232, 212, 0.66);
+  --line: rgba(241, 232, 212, 0.22);
+  --cranberry: #b3262d;
+  --brass: #c9a24a;
+  --cut: 16px;
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  font-family: var(--font-sans);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--pine);
+  color: var(--cream);
+  -webkit-font-smoothing: antialiased;
+  text-wrap: pretty;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border-radius: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.page {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 32px 20px 56px;
+}
+
+.preview-bar {
+  margin: 0 0 24px;
+  padding: 10px 14px;
+  border: 1px solid var(--brass);
+  color: var(--brass);
+  font-size: 14px;
+}
+
+/* ---------- header ---------- */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 40px;
+}
+.logo-plate {
+  flex: none;
+  background: var(--cream);
+  padding: 14px 18px;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+.logo-plate img {
+  display: block;
+  width: 130px;
+  height: auto;
+}
+.kicker {
+  margin: 0 0 8px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
+  font-weight: 600;
+  font-size: clamp(34px, 6vw, 52px);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+}
+.lead {
+  margin: 12px 0 0;
+  color: var(--cream-dim);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- grid of doors ---------- */
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+.grid li {
+  display: block;
+}
+
+/* the chamfer is on the button; the 1px border is the button bg showing around the face */
+.door {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 1px;
+  border: 0;
+  background: var(--line);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  transition: background-color 150ms ease-out, transform 150ms ease-out;
+}
+.door-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  height: 100%;
+  padding: 12px 12px 10px;
+  text-align: left;
+  background: var(--pine-2);
+  clip-path: polygon(0 0, calc(100% - calc(var(--cut) - 1px)) 0, 100% calc(var(--cut) - 1px), 100% 100%, 0 100%);
+  transition: background-color 150ms ease-out;
+}
+.door-num {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(30px, 6vw, 46px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.door-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.25;
+  color: var(--cream-dim);
+}
+.door-today .door-title {
+  color: var(--cream);
+}
+.door-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 22px;
+  color: var(--cream-dim);
+}
+.door-tag {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.door-locked {
+  cursor: not-allowed;
+}
+.door-locked .door-face {
+  background: var(--pine-3);
+  color: rgba(241, 232, 212, 0.38);
+}
+
+.door-open:hover .door-face,
+.door-today:hover .door-face {
+  background: #1f4838;
+}
+.door:active:not(.door-locked) {
+  transform: scale(0.97);
+}
+
+.door-today {
+  background: var(--brass);
+}
+.door-today .door-face {
+  background: var(--cranberry);
+}
+.door-today .door-meta {
+  color: var(--cream);
+}
+.door-today:hover .door-face {
+  background: #c22d35;
+}
+.door-seen .door-meta {
+  color: var(--brass);
+}
+
+.hint {
+  min-height: 24px;
+  margin: 18px 0 0;
+  color: var(--brass);
+  font-size: 15px;
+}
+.foot {
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--cream-dim);
+  font-size: 14px;
+}
+.foot p {
+  margin: 0;
+}
+
+/* ---------- modal ---------- */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(7, 18, 13, 0.82);
+  animation: fade 160ms ease-out;
+}
+.modal {
+  position: relative;
+  width: min(520px, 100%);
+  padding: 36px 32px 32px;
+  background: var(--pine);
+  border: 1px solid var(--brass);
+  animation: rise 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.modal-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  color: var(--cream-dim);
+}
+.modal-close:hover {
+  color: var(--cream);
+}
+.modal-title {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 1.1;
+}
+.modal-blurb {
+  margin: 0 0 20px;
+  font-size: 18px;
+}
+.modal-soon {
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--cream-dim);
+  font-size: 15px;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+}
+
+@media (max-width: 640px) {
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .door-face {
+    padding: 9px 8px 8px;
+  }
+  :root {
+    --cut: 12px;
+  }
+}
+@media (max-width: 400px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scrim, .modal { animation: none; }
+  .door, .door-face { transition: none; }
+}
