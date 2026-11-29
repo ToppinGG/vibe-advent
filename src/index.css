@@ -953,3 +953,540 @@ h1 {
 .art-canvas[width='800'] {
   max-width: 520px;
 }
+
+/* =====================================================================
+   v3 :: cozy christmas theme (2026-11-29)
+   seasonal exception to the flat/chamfered house style: rounded paper cards, candy-cane trim,
+   soft shadows and a warm glow. it overrides the v1/v2 rules above on purpose, keep it last.
+   ===================================================================== */
+:root {
+  --paper: #f5ead2;
+  --paper-2: #efe0bf;
+  --ink: #2a3a2f;
+  --ink-dim: #5b6a5d;
+  --holly: #2f7a4f;
+  --warm: #ffd98a;
+  --r: 18px;
+  --soft: 0 8px 20px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.22);
+  --font-display: 'Fraunces Variable', Georgia, serif;
+}
+html {
+  background: #12301f;
+}
+body {
+  font-size: 17px;
+  line-height: 1.5;
+}
+.page {
+  max-width: 940px;
+  padding-top: 64px;
+}
+
+/* warm photo background with a candle-ish glow from the top */
+.bg::after {
+  background:
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 196, 110, 0.22), transparent 70%),
+    linear-gradient(180deg, rgba(14, 44, 31, 0.68), rgba(10, 32, 23, 0.86));
+}
+
+/* ---------- string lights ---------- */
+.lights {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  height: 44px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 10px;
+  pointer-events: none;
+}
+.lights::before {
+  content: '';
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  top: -14px;
+  height: 26px;
+  border-bottom: 2px solid #1a2a20;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+.lights i {
+  position: relative;
+  display: block;
+  width: 11px;
+  height: 17px;
+  margin-top: 8px;
+  border-radius: 50% 50% 55% 55%;
+  background: var(--c, #e5484d);
+  box-shadow: 0 0 10px 2px var(--c, #e5484d);
+  animation: twinkle 2.6s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+.lights i::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: 3px;
+  width: 5px;
+  height: 6px;
+  background: #1a2a20;
+  border-radius: 1px;
+}
+.lights i:nth-child(4n + 1) { --c: #e5484d; --d: 0s; margin-top: 12px; }
+.lights i:nth-child(4n + 2) { --c: #ffd25a; --d: 0.6s; margin-top: 18px; }
+.lights i:nth-child(4n + 3) { --c: #4fc58a; --d: 1.2s; margin-top: 12px; }
+.lights i:nth-child(4n + 4) { --c: #6fb7ff; --d: 1.8s; margin-top: 6px; }
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* ---------- header ---------- */
+.head {
+  justify-content: center;
+  text-align: left;
+  margin-bottom: 36px;
+}
+.logo-plate {
+  background: var(--paper);
+  padding: 14px 18px;
+  clip-path: none;
+  border-radius: var(--r);
+  box-shadow: var(--soft);
+}
+.kicker {
+  color: var(--warm);
+  letter-spacing: 0.12em;
+}
+h1 {
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  font-size: clamp(36px, 6.4vw, 58px);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+.lead {
+  color: rgba(245, 234, 210, 0.85);
+}
+
+/* ---------- doors: little paper gift cards with candy-cane trim ---------- */
+.grid {
+  gap: 16px;
+}
+.door {
+  padding: 0;
+  clip-path: none;
+  border-radius: var(--r);
+  background: var(--paper);
+  box-shadow: var(--soft);
+  overflow: hidden;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms ease-out;
+}
+.door::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 9px;
+  z-index: 1;
+  background: repeating-linear-gradient(135deg, #b3262d 0 7px, #f5ead2 7px 14px);
+}
+.door-face {
+  clip-path: none;
+  border-radius: inherit;
+  padding: 24px 14px 12px;
+  background: transparent;
+  color: var(--ink);
+}
+/* stitched border, like a sewn label */
+.door-face::after {
+  content: '';
+  position: absolute;
+  inset: 17px 7px 7px;
+  border: 1.5px dashed rgba(42, 58, 47, 0.26);
+  border-radius: 10px;
+  pointer-events: none;
+}
+.door-num {
+  color: var(--cranberry);
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  position: relative;
+}
+.door-title {
+  color: var(--ink-dim);
+  font-size: 13px;
+  position: relative;
+}
+.door-meta {
+  color: var(--holly);
+  position: relative;
+}
+.door-open:hover,
+.door-today:hover,
+.door-peek:hover {
+  transform: translateY(-4px) rotate(-0.8deg);
+  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.34), 0 2px 4px rgba(0, 0, 0, 0.22);
+}
+.door-open:hover .door-face,
+.door-today:hover .door-face,
+.door-peek:hover .door-face {
+  background: rgba(255, 255, 255, 0.28);
+}
+.door:active:not(.door-locked) {
+  transform: scale(0.97);
+}
+.door-seen {
+  background: var(--paper-2);
+}
+.door-seen .door-meta {
+  color: var(--holly);
+}
+
+/* today: cranberry with a golden glow */
+.door-today {
+  background: var(--cranberry);
+  box-shadow: 0 0 0 3px var(--warm), 0 0 22px 4px rgba(255, 217, 138, 0.5), var(--soft);
+  animation: glow 3s ease-in-out infinite;
+}
+.door-today::before {
+  background: repeating-linear-gradient(135deg, #ffd98a 0 7px, #c9a24a 7px 14px);
+}
+.door-today .door-face {
+  background: transparent;
+  color: var(--paper);
+}
+.door-today .door-face::after {
+  border-color: rgba(255, 233, 190, 0.5);
+}
+.door-today .door-num,
+.door-today .door-title,
+.door-today .door-meta {
+  color: var(--paper);
+}
+.door-today .door-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--warm);
+  color: #5a1a1d;
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 3px var(--warm), 0 0 18px 2px rgba(255, 217, 138, 0.4), var(--soft); }
+  50% { box-shadow: 0 0 0 3px var(--warm), 0 0 30px 8px rgba(255, 217, 138, 0.62), var(--soft); }
+}
+
+/* locked: frosted green glass, still readable */
+.door-locked {
+  background: rgba(245, 234, 210, 0.16);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.door-locked::before {
+  opacity: 0.35;
+}
+.door-locked .door-face {
+  background: rgba(14, 40, 29, 0.55);
+  color: rgba(245, 234, 210, 0.7);
+  backdrop-filter: blur(3px);
+}
+.door-locked .door-face::after {
+  border-color: rgba(245, 234, 210, 0.16);
+}
+.door-locked .door-num,
+.door-locked .door-meta {
+  color: rgba(245, 234, 210, 0.62);
+}
+
+/* admin peek: a locked door the admin can open */
+.door-peek {
+  background: #cfe3d6;
+}
+.door-peek::before {
+  background: repeating-linear-gradient(135deg, #2f7a4f 0 7px, #f5ead2 7px 14px);
+}
+.door-peek .door-num {
+  color: #1f5c3a;
+}
+.door-tag {
+  font-size: 11px;
+}
+.door-peek .door-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #1f5c3a;
+  color: #fff;
+}
+
+.hint {
+  color: var(--warm);
+  text-align: center;
+}
+.foot {
+  text-align: center;
+  border-top: 0;
+  margin-top: 36px;
+}
+.foot .credits {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---------- admin ---------- */
+.admin {
+  position: sticky;
+  top: 8px;
+  z-index: 8;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 20px;
+  margin: 0 0 28px;
+  padding: 14px 18px;
+  background: rgba(14, 40, 29, 0.94);
+  border: 2px solid var(--warm);
+  border-radius: var(--r);
+  box-shadow: var(--soft);
+  backdrop-filter: blur(6px);
+}
+.admin-tag {
+  align-self: center;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--warm);
+  color: #4a2a05;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.admin-field {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--cream-dim);
+}
+.admin-field em {
+  font-style: normal;
+  color: var(--warm);
+}
+.admin-field select {
+  min-height: 40px;
+  min-width: 250px;
+  max-width: 100%;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(7, 18, 13, 0.7);
+  color: var(--cream);
+  font: inherit;
+}
+.admin-sim {
+  min-width: 220px;
+  flex: 1;
+}
+.admin-sim input[type='range'] {
+  width: 100%;
+  accent-color: var(--warm);
+  height: 28px;
+}
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.btn-sm {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.modal-admin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0 -28px;
+  padding: 10px 28px;
+  background: var(--warm);
+  color: #4a2a05;
+  font-size: 14px;
+  font-weight: 700;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.modal-admin-nav {
+  display: flex;
+  gap: 8px;
+}
+.modal-admin .btn-ghost {
+  color: #4a2a05;
+  box-shadow: inset 0 0 0 1.5px rgba(74, 42, 5, 0.55);
+}
+.modal-admin .btn-ghost:hover:not(:disabled) {
+  background: rgba(74, 42, 5, 0.12);
+}
+.modal-admin + .modal-banner {
+  margin-top: 0;
+}
+
+/* ---------- modal ---------- */
+.scrim {
+  background: rgba(6, 20, 14, 0.78);
+  backdrop-filter: blur(3px);
+}
+.modal-wide {
+  border: 0;
+  border-radius: 24px;
+  background: #173d2e;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+.modal-banner {
+  height: 150px;
+  opacity: 1;
+  position: relative;
+}
+.modal-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, #173d2e);
+}
+.modal-wide .kicker {
+  color: var(--warm);
+}
+.modal-close {
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(14, 40, 29, 0.8);
+  color: var(--cream);
+  z-index: 4;
+}
+.modal-close:hover {
+  background: var(--cranberry);
+}
+.modal-title {
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+}
+
+/* ---------- buttons, inputs, chips: soft and round ---------- */
+.btn {
+  clip-path: none;
+  border-radius: 999px;
+  padding: 0 24px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.btn-ghost {
+  box-shadow: inset 0 0 0 1.5px rgba(245, 234, 210, 0.4);
+}
+.field,
+.opt,
+.promptbox {
+  border-radius: 12px;
+}
+.opt {
+  background: rgba(245, 234, 210, 0.08);
+}
+.chip {
+  border-radius: 999px;
+}
+.chip.on {
+  background: var(--warm);
+  border-color: var(--warm);
+  color: #3a2605;
+}
+.sw {
+  border-radius: 50%;
+}
+.bcell {
+  border-radius: 10px;
+}
+.art-canvas,
+.spot-box canvas,
+.thumbs button,
+.thumbs img {
+  border-radius: 12px;
+}
+.puzzle {
+  border-radius: 12px;
+  overflow: hidden;
+}
+.letter {
+  clip-path: none;
+  border-radius: 10px;
+  box-shadow: var(--soft);
+  background: var(--paper);
+}
+.preview-bar {
+  border-radius: 12px;
+}
+
+/* ---------- player ---------- */
+.player-bar {
+  clip-path: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: rgba(10, 32, 23, 0.94);
+  box-shadow: var(--soft);
+  backdrop-filter: blur(6px);
+}
+.pbtn {
+  border-radius: 50%;
+}
+.pbtn-main {
+  clip-path: none;
+  border-radius: 50%;
+}
+.player-list {
+  border-radius: 18px;
+  border: 0;
+  box-shadow: var(--soft);
+}
+.player-list button,
+.tracks button {
+  border-radius: 10px;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding-top: 56px;
+  }
+  .grid {
+    gap: 10px;
+  }
+  .door-face {
+    padding: 20px 8px 8px;
+  }
+  .door-face::after {
+    inset: 14px 5px 5px;
+  }
+  .modal-admin {
+    margin: 0 -16px;
+    padding: 10px 16px;
+  }
+  .admin-field select {
+    min-width: 0;
+    width: 100%;
+  }
+  .admin-actions {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lights i,
+  .door-today {
+    animation: none;
+  }
+  .door {
+    transition: none;
+  }
+}

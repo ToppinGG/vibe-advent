@@ -9,19 +9,21 @@ interface Props {
   state: DoorState
   seen: boolean
   onPress: (day: number) => void
+  /** admin only: a locked door that can still be opened for preview */
+  peek?: boolean
 }
 
-export default function Door({ entry, state, seen, onPress }: Props) {
+export default function Door({ entry, state, seen, onPress, peek }: Props) {
   const { day, format } = entry
-  const locked = state === 'locked'
+  const locked = state === 'locked' && !peek
   const label = locked
     ? `Day ${day}, locked. Opens ${dayLabel(day)}`
-    : `Day ${day}, ${format.title}${seen ? ', already opened' : ''}`
+    : `Day ${day}, ${format.title}${peek ? ', admin preview' : seen ? ', already opened' : ''}`
 
   return (
     <button
       type="button"
-      className={`door door-${state}${seen ? ' door-seen' : ''}`}
+      className={`door door-${peek ? 'peek' : state}${seen ? ' door-seen' : ''}`}
       aria-label={label}
       aria-disabled={locked || undefined}
       onClick={() => onPress(day)}
@@ -40,6 +42,7 @@ export default function Door({ entry, state, seen, onPress }: Props) {
         ) : (
           <span className="door-meta" aria-hidden="true">
             {state === 'today' && <span className="door-tag">Today</span>}
+            {peek && <span className="door-tag">Preview</span>}
             {seen && <CheckIcon />}
           </span>
         )}

@@ -13,11 +13,13 @@ const BANNER: Record<string, string> = {
 interface Props {
   entry: Day
   onClose: () => void
+  /** admin only: shown when the door is not open yet, plus day-to-day navigation */
+  admin?: { notOpen: boolean; onStep: (delta: number) => void }
 }
 
 const KIND_LABEL = { play: 'Play', share: 'Share', watch: 'Watch & listen', letter: 'Letter' } as const
 
-export default function DayModal({ entry, onClose }: Props) {
+export default function DayModal({ entry, onClose, admin }: Props) {
   const { day, format } = entry
   const closeRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -61,6 +63,21 @@ export default function DayModal({ entry, onClose }: Props) {
         <button type="button" className="modal-close" onClick={onClose} aria-label="Close" ref={closeRef}>
           <CloseIcon />
         </button>
+        {admin && (
+          <div className="modal-admin" role="note">
+            <span>
+              Admin preview{admin.notOpen ? `: this door opens ${dayLabel(day)} at 12:00 AM Costa Rica time` : ': this door is already open'}
+            </span>
+            <span className="modal-admin-nav">
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => admin.onStep(-1)} disabled={day <= 1}>
+                Prev day
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => admin.onStep(1)} disabled={day >= 25}>
+                Next day
+              </button>
+            </span>
+          </div>
+        )}
         <div className="modal-banner" style={{ backgroundImage: `url(/img/${BANNER[format.key] ?? 'hero'}.jpg)` }} aria-hidden="true" />
         <p className="kicker">
           Day {day} // {dayLabel(day)} // {KIND_LABEL[format.kind]}
@@ -69,7 +86,7 @@ export default function DayModal({ entry, onClose }: Props) {
           {format.title}
         </h2>
         <p className="modal-blurb">{format.blurb}</p>
-        <Activity format={format.key} day={day} />
+        <Activity key={day} format={format.key} day={day} />
       </div>
     </div>
   )

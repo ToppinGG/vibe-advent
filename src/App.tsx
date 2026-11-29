@@ -6,6 +6,8 @@ import { countdown, dayLabel, doorsOpenAt, parsePreview, unlockAt } from './lib/
 import { loadOpened, saveOpened } from './lib/progress.ts'
 import Snow from './components/Snow.tsx'
 import Player from './components/Player.tsx'
+import AdminBar from './components/AdminBar.tsx'
+import { readAdmin } from './lib/admin.ts'
 
 // ticks every second, but only while the countdown is on screen (before Dec 1)
 function useNow(active: boolean): number {
@@ -20,34 +22,36 @@ function useNow(active: boolean): number {
 }
 
 export default function App() {
-  const preview = useMemo(() => parsePreview(window.location.search), [])
+  // admin gate first: ?preview and the admin tools only work for the admin
+  const admin = useMemo(() => readAdmin(window.location.search), [])
+  const preview = useMemo(() => (admin ? parsePreview(window.location.search) : null), [admin])
+  const [sim, setSim] = useState<number | null>(null)
   const [now, setNow] = useState(() => Date.now())
-  const openCount = preview ?? doorsOpenAt(now)
+  const realOpen = preview ?? doorsOpenAt(now)
+  const openCount = admin && sim !== null ? sim : realOpen
   const beforeStart = openCount === 0
-  const tick = useNow(beforeStart && preview === null)
+  const tick = useNow(beforeStart && preview === null && sim === null)
   // keep the main clock in sync with the ticking one
   useEffect(() => setNow(tick), [tick])
 
   // re-check at the next midnight (CR) so a tab left open flips by itself
   useEffect(() => {
-    if (preview !== null || openCount >= 25) return
-    const wait = Math.max(1000, unlockAt(openCount + 1) - Date.now() + 500)
+    if (preview !== null || realOpen >= 25) return
+    const wait = Math.max(1000, unlockAt(realOpen + 1) - Date.now() + 500)
     const id = setTimeout(() => setNow(Date.now()), Math.min(wait, 2 ** 31 - 1))
     return () => clearTimeout(id)
-  }, [openCount, preview])
+  }, [realOpen, preview])
 
   const [opened, setOpened] = useState<number[]>(loadOpened)
   const [active, setActive] = useState<number | null>(null)
   const [hint, setHint] = useState('')
 
-  const press = useCallback(
+  // opens a door. in admin mode a locked door opens as a preview and is NOT marked as seen
+  const show = useCallback(
     (day: number) => {
-      if (day > openCount) {
-        setHint(`Door ${day} opens on ${dayLabel(day)} at 12:00 AM Costa Rica time.`)
-        return
-      }
       setHint('')
       setActive(day)
+      if (day > openCount) return
       setOpened((prev) => {
         if (prev.includes(day)) return prev
         const next = [...prev, day]
@@ -58,6 +62,31 @@ export default function App() {
     [openCount],
   )
 
+  const press = useCallback(
+    (day: number) => {
+      if (day > openCount && !admin) {
+        setHint(`Door ${day} opens on ${dayLabel(day)} at 12:00 AM Costa Rica time.`)
+        return
+      }
+      show(day)
+    },
+    [openCount, admin, show],
+  )
+
+  const step = useCallback(
+    (delta: number) => {
+      if (active === null) return
+      const next = Math.min(25, Math.max(1, active + delta))
+      if (next !== active) show(next)
+    },
+    [active, show],
+  )
+
+  const clearProgress = useCallback(() => {
+    saveOpened([])
+    setOpened([])
+  }, [])
+
   const closeModal = useCallback(() => setActive(null), [])
   const entry = active ? CALENDAR[active - 1] : null
   const stateOf = (day: number): DoorState => (day > openCount ? 'locked' : day === openCount && openCount < 26 ? 'today' : 'open')
@@ -66,10 +95,13 @@ export default function App() {
     <div className="page">
       <div className="bg" aria-hidden="true" />
       <Snow />
-      {preview !== null && (
-        <p className="preview-bar" role="status">
-          Preview mode: showing {preview} door{preview === 1 ? '' : 's'} open. Remove ?preview from the address to see the real calendar.
-        </p>
+      <div className="lights" aria-hidden="true">
+        {Array.from({ length: 26 }, (_, i) => (
+          <i key={i} />
+        ))}
+      </div>
+      {admin && (
+        <AdminBar realOpen={realOpen} sim={sim} openCount={openCount} onSim={setSim} onJump={press} onClearProgress={clearProgress} />
       )}
 
       <header className="head">
@@ -94,7 +126,7 @@ export default function App() {
         <ol className="grid">
           {CALENDAR.map((d) => (
             <li key={d.day}>
-              <Door entry={d} state={stateOf(d.day)} seen={opened.includes(d.day)} onPress={press} />
+              <Door entry={d} state={stateOf(d.day)} seen={opened.includes(d.day)} onPress={press} peek={admin && d.day > openCount} />
             </li>
           ))}
         </ol>
@@ -110,7 +142,7 @@ export default function App() {
         </p>
       </footer>
 
-      {entry && <DayModal entry={entry} onClose={closeModal} />}
+      {entry && <DayModal entry={entry} onClose={closeModal} admin={admin ? { notOpen: entry.day > openCount, onStep: step } : undefined} />}
       <Player />
     </div>
   )
