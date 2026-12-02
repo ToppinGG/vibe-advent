@@ -1490,3 +1490,17 @@ h1 {
     transition: none;
   }
 }
+
+/* ---------- christmas logo: transparent png, sits straight on the page (no plate) ---------- */
+.logo-plate {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+}
+.logo-plate img {
+  width: clamp(190px, 28vw, 300px);
+  height: auto;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+}

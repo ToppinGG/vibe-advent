@@ -107,7 +107,7 @@ export default function App() {
 
       <header className="head">
         <div className="logo-plate">
-          <img src="/vibe-logo.png" alt="VIBE" width="160" height="96" />
+          <img src="/vibe-christmas-logo.png" alt="VIBE" width="640" height="286" />
         </div>
         <div className="head-text">
           <p className="kicker">&quot;VIBE&quot; // Season of surprises</p>
