@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { Day } from '../data/days.ts'
-import { dayLabel } from '../lib/time.ts'
+import { FIRST_DAY, LAST_DAY, dayLabel } from '../lib/time.ts'
 import { CloseIcon } from './icons.tsx'
 import Activity from './Activity.tsx'
 
@@ -20,7 +20,7 @@ interface Props {
 const KIND_LABEL = { play: 'Play', share: 'Share', watch: 'Watch & listen', letter: 'Letter' } as const
 
 export default function DayModal({ entry, onClose, admin }: Props) {
-  const { day, format } = entry
+  const { day, slot, format } = entry
   const closeRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
 
@@ -69,10 +69,10 @@ export default function DayModal({ entry, onClose, admin }: Props) {
               Admin preview{admin.notOpen ? `: this door opens ${dayLabel(day)} at 12:00 AM Costa Rica time` : ': this door is already open'}
             </span>
             <span className="modal-admin-nav">
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => admin.onStep(-1)} disabled={day <= 1}>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => admin.onStep(-1)} disabled={day <= FIRST_DAY}>
                 Prev day
               </button>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => admin.onStep(1)} disabled={day >= 25}>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => admin.onStep(1)} disabled={day >= LAST_DAY}>
                 Next day
               </button>
             </span>
@@ -80,13 +80,13 @@ export default function DayModal({ entry, onClose, admin }: Props) {
         )}
         <div className="modal-banner" style={{ backgroundImage: `url(/img/${BANNER[format.key] ?? 'hero'}.jpg)` }} aria-hidden="true" />
         <p className="kicker">
-          Day {day} // {dayLabel(day)} // {KIND_LABEL[format.kind]}
+          {dayLabel(day)} // {KIND_LABEL[format.kind]}
         </p>
         <h2 id="modal-title" className="modal-title">
           {format.title}
         </h2>
         <p className="modal-blurb">{format.blurb}</p>
-        <Activity key={day} format={format.key} day={day} />
+        <Activity key={day} format={format.key} day={day} slot={slot} />
       </div>
     </div>
   )

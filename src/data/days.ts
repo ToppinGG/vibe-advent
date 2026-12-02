@@ -1,43 +1,36 @@
-// which format sits behind each door. THIS IS A PROPOSAL, not final:
-// the team voted 12 formats for 25 doors, so the playable ones repeat with fresh content.
-// day 25 is the letter. change a line here and the whole page follows.
+// which format sits behind each door. 12 doors, one per voted format, Dec 13 to Dec 24.
+// the last door (Dec 24) is Santa's letter. change a line here and the whole page follows.
+// slot = the id the content tables in content.ts / the activities are keyed by (kept from the first draft).
 import { FORMATS, type Format } from './formats.ts'
+import { FIRST_DAY } from '../lib/time.ts'
 
-const SCHEDULE: string[] = [
-  'trivia', //  1
-  'spot', //  2
-  'riddle', //  3
-  'sphere', //  4
-  'playlist', //  5
-  'snowman', //  6
-  'puzzle', //  7
-  'bingo', //  8
-  'tree', //  9
-  'trivia', // 10
-  'riddle', // 11
-  'gingerbread', // 12
-  'meme', // 13
-  'spot', // 14
-  'puzzle', // 15
-  'sphere', // 16
-  'trivia', // 17
-  'riddle', // 18
-  'bingo', // 19
-  'snowman', // 20
-  'playlist', // 21
-  'meme', // 22
-  'tree', // 23
-  'gingerbread', // 24
-  'santa', // 25
+const SCHEDULE: { key: string; slot: number }[] = [
+  { key: 'trivia', slot: 1 }, // 13
+  { key: 'spot', slot: 2 }, // 14
+  { key: 'riddle', slot: 3 }, // 15
+  { key: 'sphere', slot: 4 }, // 16
+  { key: 'playlist', slot: 5 }, // 17
+  { key: 'snowman', slot: 6 }, // 18
+  { key: 'puzzle', slot: 7 }, // 19
+  { key: 'bingo', slot: 8 }, // 20
+  { key: 'tree', slot: 9 }, // 21
+  { key: 'meme', slot: 13 }, // 22
+  { key: 'gingerbread', slot: 12 }, // 23
+  { key: 'santa', slot: 25 }, // 24
 ]
 
 export interface Day {
+  /** calendar day of December (13 to 24) */
   day: number
+  /** content key for the activity */
+  slot: number
   format: Format
 }
 
-export const CALENDAR: Day[] = SCHEDULE.map((key, i) => {
+export const CALENDAR: Day[] = SCHEDULE.map(({ key, slot }, i) => {
   const format = FORMATS[key]
-  if (!format) throw new Error(`unknown format "${key}" on day ${i + 1}`)
-  return { day: i + 1, format }
+  if (!format) throw new Error(`unknown format "${key}" on door ${i + 1}`)
+  return { day: FIRST_DAY + i, slot, format }
 })
+
+export const entryForDay = (day: number): Day | null => CALENDAR.find((d) => d.day === day) ?? null

@@ -1,5 +1,5 @@
 import { CALENDAR } from '../data/days.ts'
-import { dayLabel } from '../lib/time.ts'
+import { FIRST_DAY, LAST_DAY, dayLabel, doorsCount } from '../lib/time.ts'
 
 interface Props {
   realOpen: number
@@ -37,21 +37,24 @@ export default function AdminBar({ realOpen, sim, openCount, onSim, onJump, onCl
 
       <label className="admin-field admin-sim">
         <span>
-          Pretend it is Dec {Math.max(openCount, 1)} <em>({openCount} open{sim === null ? ', real date' : ''})</em>
+          Pretend it is Dec {openCount === 0 ? FIRST_DAY - 1 : openCount} <em>({doorsCount(openCount)} open{sim === null ? ', real date' : ''})</em>
         </span>
         <input
           type="range"
-          min={0}
-          max={25}
-          value={openCount}
-          onChange={(e) => onSim(Number(e.target.value))}
+          min={FIRST_DAY - 1}
+          max={LAST_DAY}
+          value={openCount === 0 ? FIRST_DAY - 1 : openCount}
+          onChange={(e) => {
+            const v = Number(e.target.value)
+            onSim(v < FIRST_DAY ? 0 : v)
+          }}
           aria-label="Doors open"
         />
       </label>
 
       <div className="admin-actions">
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => onSim(null)} disabled={sim === null}>
-          Real date ({realOpen})
+          Real date ({doorsCount(realOpen)})
         </button>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onClearProgress}>
           Clear my progress

@@ -97,7 +97,7 @@ export const SANTA_LETTER = {
   to: 'Dear VIBE team,',
   body: [
     'Another year is almost over, and what a year it was. You learned new things, you solved hard cases, you laughed in the middle of busy days and you showed up for each other.',
-    'This calendar is our small way to say thank you. Every day of December had a surprise because we wanted you to stop for a minute, smile and play a little.',
+    'This calendar is our small way to say thank you. Every door of this calendar had a surprise because we wanted you to stop for a minute, smile and play a little.',
     'May the holidays bring you rest, good food, time with the people you love and a lot of well-deserved quiet. We will see you in the new year, ready for whatever comes next.',
   ],
   sign: 'Merry Christmas from all of us at VIBE',

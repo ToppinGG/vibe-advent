@@ -10,18 +10,18 @@ import Spot from './activities/Spot.tsx'
 import Meme from './activities/Meme.tsx'
 import PhotoCard from './activities/PhotoCard.tsx'
 
-// picks the activity for a format key. day is passed so repeated formats can load different content.
-export default function Activity({ format, day }: { format: string; day: number }) {
+// picks the activity for a format key. slot picks the content table, day is the calendar day shown on cards.
+export default function Activity({ format, day, slot }: { format: string; day: number; slot: number }) {
   switch (format) {
-    case 'trivia': return <Trivia day={day} />
-    case 'riddle': return <Riddle day={day} />
-    case 'bingo': return <Bingo day={day} />
-    case 'puzzle': return <Puzzle day={day} />
+    case 'trivia': return <Trivia day={slot} />
+    case 'riddle': return <Riddle day={slot} />
+    case 'bingo': return <Bingo day={slot} />
+    case 'puzzle': return <Puzzle day={slot} />
     case 'playlist': return <Playlist />
     case 'santa': return <Letter />
     case 'sphere': return <Sphere />
     case 'snowman': return <Snowman />
-    case 'spot': return <Spot day={day} />
+    case 'spot': return <Spot day={slot} />
     case 'meme': return <Meme />
     case 'tree': return <PhotoCard day={day} mode="tree" />
     case 'gingerbread': return <PhotoCard day={day} mode="gingerbread" />

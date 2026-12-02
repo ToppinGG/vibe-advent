@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Door, { type DoorState } from './components/Door.tsx'
 import DayModal from './components/DayModal.tsx'
-import { CALENDAR } from './data/days.ts'
-import { countdown, dayLabel, doorsOpenAt, parsePreview, unlockAt } from './lib/time.ts'
+import { CALENDAR, entryForDay } from './data/days.ts'
+import { DAYS, FIRST_DAY, LAST_DAY, countdown, dayLabel, doorsCount, doorsOpenAt, nextUnlock, parsePreview, unlockAt } from './lib/time.ts'
 import { loadOpened, saveOpened } from './lib/progress.ts'
 import Snow from './components/Snow.tsx'
 import Player from './components/Player.tsx'
 import AdminBar from './components/AdminBar.tsx'
 import { readAdmin } from './lib/admin.ts'
 
-// ticks every second, but only while the countdown is on screen (before Dec 1)
+// ticks every second, but only while the countdown is on screen (before Dec 13)
 function useNow(active: boolean): number {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
@@ -36,8 +36,9 @@ export default function App() {
 
   // re-check at the next midnight (CR) so a tab left open flips by itself
   useEffect(() => {
-    if (preview !== null || realOpen >= 25) return
-    const wait = Math.max(1000, unlockAt(realOpen + 1) - Date.now() + 500)
+    const at = nextUnlock(realOpen)
+    if (preview !== null || at === null) return
+    const wait = Math.max(1000, at - Date.now() + 500)
     const id = setTimeout(() => setNow(Date.now()), Math.min(wait, 2 ** 31 - 1))
     return () => clearTimeout(id)
   }, [realOpen, preview])
@@ -65,7 +66,7 @@ export default function App() {
   const press = useCallback(
     (day: number) => {
       if (day > openCount && !admin) {
-        setHint(`Door ${day} opens on ${dayLabel(day)} at 12:00 AM Costa Rica time.`)
+        setHint(`This door opens on ${dayLabel(day)} at 12:00 AM Costa Rica time.`)
         return
       }
       show(day)
@@ -76,7 +77,7 @@ export default function App() {
   const step = useCallback(
     (delta: number) => {
       if (active === null) return
-      const next = Math.min(25, Math.max(1, active + delta))
+      const next = Math.min(LAST_DAY, Math.max(FIRST_DAY, active + delta))
       if (next !== active) show(next)
     },
     [active, show],
@@ -88,8 +89,8 @@ export default function App() {
   }, [])
 
   const closeModal = useCallback(() => setActive(null), [])
-  const entry = active ? CALENDAR[active - 1] : null
-  const stateOf = (day: number): DoorState => (day > openCount ? 'locked' : day === openCount && openCount < 26 ? 'today' : 'open')
+  const entry = active ? entryForDay(active) : null
+  const stateOf = (day: number): DoorState => (day > openCount ? 'locked' : day === openCount ? 'today' : 'open')
 
   return (
     <div className="page">
@@ -113,10 +114,10 @@ export default function App() {
           <h1>Advent Calendar 2026</h1>
           <p className="lead">
             {beforeStart
-              ? `The first door opens in ${countdown(unlockAt(1) - now)}.`
-              : openCount >= 25
-                ? 'All 25 doors are open. Revisit any day you missed.'
-                : `${openCount} of 25 doors are open. A new one opens every day at midnight.`}
+              ? `The first door opens in ${countdown(unlockAt(FIRST_DAY) - now)}.`
+              : openCount >= LAST_DAY
+                ? `All ${DAYS} doors are open. Revisit any day you missed.`
+                : `${doorsCount(openCount)} of ${DAYS} doors are open. A new one opens every day at midnight.`}
           </p>
         </div>
       </header>
