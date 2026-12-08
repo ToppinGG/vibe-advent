@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { SPOT, type Diff } from '../../data/content.ts'
 import { loadImage } from '../../lib/canvas.ts'
 import { getBest, saveBest, useStopwatch } from '../../lib/timer.ts'
+import ScoreBox from '../ScoreBox.tsx'
 import TimerBadge from '../TimerBadge.tsx'
 
 const W = 560
@@ -45,13 +46,16 @@ export default function Spot({ day }: { day: number }) {
   const [flash, setFlash] = useState<{ x: number; y: number; side: 'a' | 'b' } | null>(null)
   const [best, setBest] = useState<number | null>(() => getBest('spot'))
   const [record, setRecord] = useState(false)
+  const [final, setFinal] = useState<number | null>(null)
   const all = found.length === cfg.diffs.length
   const clock = useStopwatch(dims !== null && !all)
 
   // time stops when the last difference is found. keep it as the best if it beats the old one
   useEffect(() => {
     if (!all) return
-    setRecord(saveBest('spot', clock.elapsed()))
+    const t = clock.elapsed()
+    setFinal(t)
+    setRecord(saveBest('spot', t))
     setBest(getBest('spot'))
   }, [all])
 
@@ -113,6 +117,7 @@ export default function Spot({ day }: { day: number }) {
         <span className="note" role="status">{all ? `All ${cfg.diffs.length} found in ${Math.floor(clock.seconds / 60)}:${String(clock.seconds % 60).padStart(2, '0')} with ${misses} wrong click${misses === 1 ? '' : 's'}.` : `${found.length} of ${cfg.diffs.length} found`}</span>
         {!all && <button type="button" className="btn btn-ghost" onClick={hint}>Show one (+10s)</button>}
       </div>
+      <ScoreBox game="spot" seconds={final} />
     </div>
   )
 }

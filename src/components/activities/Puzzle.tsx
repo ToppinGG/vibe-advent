@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PUZZLES } from '../../data/content.ts'
 import { fmtTime, getBest, saveBest, useStopwatch } from '../../lib/timer.ts'
+import ScoreBox from '../ScoreBox.tsx'
 import TimerBadge from '../TimerBadge.tsx'
 
 const COLS = 4
@@ -28,12 +29,15 @@ export default function Puzzle({ day }: { day: number }) {
   const [ratio, setRatio] = useState(1.5)
   const [best, setBest] = useState<number | null>(() => getBest('puzzle'))
   const [record, setRecord] = useState(false)
+  const [final, setFinal] = useState<number | null>(null)
   const clock = useStopwatch(!solved)
 
   // clock stops when the puzzle is solved
   useEffect(() => {
     if (!solved) return
-    setRecord(saveBest('puzzle', clock.elapsed()))
+    const t = clock.elapsed()
+    setFinal(t)
+    setRecord(saveBest('puzzle', t))
     setBest(getBest('puzzle'))
   }, [solved])
 
@@ -79,10 +83,11 @@ export default function Puzzle({ day }: { day: number }) {
         <button type="button" className="btn btn-ghost" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)} onBlur={() => setPeek(false)}>
           Hold to peek
         </button>
-        <button type="button" className="btn btn-ghost" onClick={() => { setOrder(shuffled()); setMoves(0); setSel(null); setRecord(false); clock.reset() }}>
+        <button type="button" className="btn btn-ghost" onClick={() => { setOrder(shuffled()); setMoves(0); setSel(null); setRecord(false); setFinal(null); clock.reset() }}>
           Shuffle again
         </button>
       </div>
+      <ScoreBox game="puzzle" seconds={final} />
     </div>
   )
 }

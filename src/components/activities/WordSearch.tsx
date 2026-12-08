@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { WORDSEARCH } from '../../data/content.ts'
 import { fmtTime, getBest, saveBest, useStopwatch } from '../../lib/timer.ts'
+import ScoreBox from '../ScoreBox.tsx'
 import TimerBadge from '../TimerBadge.tsx'
 
 const N = 12
@@ -75,13 +76,16 @@ export default function WordSearch() {
   const [hint, setHint] = useState<number | null>(null)
   const [best, setBest] = useState<number | null>(() => getBest('wordsearch'))
   const [record, setRecord] = useState(false)
+  const [final, setFinal] = useState<number | null>(null)
   const gridRef = useRef<HTMLDivElement>(null)
   const done = Object.keys(found).length === WORDSEARCH.length
   const clock = useStopwatch(!done)
 
   useEffect(() => {
     if (!done) return
-    setRecord(saveBest('wordsearch', clock.elapsed()))
+    const t = clock.elapsed()
+    setFinal(t)
+    setRecord(saveBest('wordsearch', t))
     setBest(getBest('wordsearch'))
   }, [done])
 
@@ -183,6 +187,7 @@ export default function WordSearch() {
         <span className="note" role="status">{done ? `All ${WORDSEARCH.length} found in ${fmtTime(clock.seconds)}.` : `${Object.keys(found).length} of ${WORDSEARCH.length} found`}</span>
         {!done && <button type="button" className="btn btn-ghost" onClick={askHint}>Show a first letter (+10s)</button>}
       </div>
+      <ScoreBox game="wordsearch" seconds={final} />
     </div>
   )
 }

@@ -2347,3 +2347,68 @@ h1 {
   padding: 9px 10px;
   font-size: 14px;
 }
+
+/* leaderboard of the timed games */
+.board {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.board-form {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  background: rgba(7, 18, 13, 0.55);
+  border: 1px solid var(--brass);
+  border-radius: 14px;
+}
+.board-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.board-list li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  background: rgba(7, 18, 13, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.board-list .rank {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--cream-dim);
+}
+.board-list .who {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.board-list .time {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.board-list li.top {
+  border-color: var(--brass);
+}
+.board-list li.top .rank,
+.board-list li.top .time {
+  color: var(--brass);
+}
+.board-list li.top1 {
+  background: rgba(201, 162, 74, 0.2);
+}
+.board-list li.me {
+  outline: 2px solid var(--cream);
+  outline-offset: 1px;
+}

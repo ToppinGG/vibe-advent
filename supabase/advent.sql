@@ -174,3 +174,66 @@ drop policy if exists advent_obj_admin_delete on storage.objects;
 create policy advent_obj_admin_delete on storage.objects
   for delete to authenticated
   using (bucket_id = 'advent-photos' and advent.is_admin());
+
+-- 8. Leaderboard de los juegos con tiempo (Spot, Puzzle, Word Search) ---------------------
+--    Una fila por tiempo guardado. El leaderboard toma el mejor tiempo de cada persona.
+--    El tiempo lo manda el navegador, asi que no es a prueba de trampa: hay un minimo por
+--    juego (nadie resuelve esto mas rapido) y topes por persona y por hora; los admins
+--    pueden borrar cualquier tiempo desde /admin.
+create table if not exists advent.scores (
+  id         uuid primary key default gen_random_uuid(),
+  game       text        not null check (game in ('spot', 'puzzle', 'wordsearch')),
+  author     text        not null check (char_length(btrim(author)) between 1 and 40),
+  seconds    integer     not null check (seconds between 1 and 3600),
+  created_at timestamptz not null default now()
+);
+create index if not exists scores_game_seconds_idx on advent.scores (game, seconds);
+
+create or replace function advent.scores_guard()
+returns trigger
+language plpgsql
+as $$
+declare
+  v_min integer;
+begin
+  v_min := case new.game when 'spot' then 10 when 'puzzle' then 12 else 20 end;
+  if new.seconds < v_min then
+    raise exception 'too_fast' using hint = 'That time is too fast to be real.';
+  end if;
+  if (select count(*) from advent.scores
+        where game = new.game and lower(btrim(author)) = lower(btrim(new.author))) >= 30 then
+    raise exception 'too_many_scores' using hint = 'Too many saved times for this game.';
+  end if;
+  if (select count(*) from advent.scores where created_at > now() - interval '1 hour') >= 300 then
+    raise exception 'slow_down' using hint = 'Too many times right now, try again in a few minutes.';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists scores_guard on advent.scores;
+create trigger scores_guard before insert on advent.scores
+  for each row execute function advent.scores_guard();
+
+alter table advent.scores enable row level security;
+
+drop policy if exists scores_public_read on advent.scores;
+create policy scores_public_read on advent.scores for select using (true);
+
+drop policy if exists scores_public_insert on advent.scores;
+create policy scores_public_insert on advent.scores for insert with check (true);
+
+drop policy if exists scores_admin_delete on advent.scores;
+create policy scores_admin_delete on advent.scores
+  for delete to authenticated using (advent.is_admin());
+
+-- mejor tiempo de cada persona en cada juego (lo que lee el leaderboard)
+create or replace view advent.best_scores
+with (security_invoker = true) as
+select distinct on (game, lower(btrim(author))) game, author, seconds, created_at
+from advent.scores
+order by game, lower(btrim(author)), seconds asc, created_at asc;
+
+grant select on advent.scores, advent.best_scores to anon, authenticated;
+grant insert (game, author, seconds) on advent.scores to anon, authenticated;
+grant delete on advent.scores to authenticated;

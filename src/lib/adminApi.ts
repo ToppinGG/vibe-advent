@@ -2,7 +2,7 @@
 // advent.admins table, so the database itself decides what the panel may do (see supabase/advent.sql).
 // the login form asks for a username; supabase auth wants an email, so a username like "vibe" is
 // turned into vibe@advent.local.
-import { BUCKET, KEY, SB_URL, failure, type Member, type Post } from './gallery.ts'
+import { BUCKET, KEY, SB_URL, failure, type Member, type Post, type Score } from './gallery.ts'
 
 const SESSION = 'vibe-advent-2026:session'
 const DOMAIN = 'advent.local'
@@ -141,4 +141,18 @@ export function parseMembers(text: string): { rows: Member[]; bad: string[] } {
     }
   }
   return { rows: [...rows.values()], bad }
+}
+
+export interface ScoreRow extends Score {
+  id: string
+}
+/** every saved time (not only the best of each person), newest first */
+export async function adminListScores(): Promise<ScoreRow[]> {
+  const r = await call('/rest/v1/scores?select=*&order=created_at.desc&limit=1000')
+  if (!r.ok) throw await failure(r)
+  return r.json()
+}
+export async function adminDeleteScore(id: string): Promise<void> {
+  const r = await call(`/rest/v1/scores?id=eq.${id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } })
+  if (!r.ok) throw await failure(r)
 }

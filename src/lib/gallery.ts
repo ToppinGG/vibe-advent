@@ -90,10 +90,35 @@ export async function searchMembers(q: string): Promise<Member[]> {
   return r.json()
 }
 
+export type Game = 'spot' | 'puzzle' | 'wordsearch'
+export interface Score {
+  game: Game
+  author: string
+  seconds: number
+  created_at: string
+}
+/** best time of each person in one game, fastest first */
+export async function topScores(game: Game, limit = 50): Promise<Score[]> {
+  const q = `game=eq.${game}&select=game,author,seconds,created_at&order=seconds.asc,created_at.asc&limit=${limit}`
+  const r = await fetch(`${SB_URL}/rest/v1/best_scores?${q}`, { headers: { ...auth, 'Accept-Profile': 'advent' } })
+  if (!r.ok) throw await failure(r)
+  return r.json()
+}
+export async function submitScore(game: Game, author: string, seconds: number): Promise<void> {
+  const r = await fetch(`${SB_URL}/rest/v1/scores`, {
+    method: 'POST',
+    headers: { ...auth, 'Content-Type': 'application/json', 'Content-Profile': 'advent', Prefer: 'return=minimal' },
+    body: JSON.stringify({ game, author: author.trim(), seconds }),
+  })
+  if (!r.ok) throw await failure(r)
+}
+
 /** turns a raw error into something a person can act on */
 export function friendly(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e)
   if (m.includes('too_many_posts')) return 'You already shared 5 pictures here. That is the limit.'
+  if (m.includes('too_fast')) return 'That time looks too fast to be real, so it was not saved.'
+  if (m.includes('too_many_scores')) return 'You already saved a lot of times for this game.'
   if (m.includes('slow_down')) return 'Lots of pictures right now. Try again in a few minutes.'
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'No connection. Check your internet and try again.'
   return 'The gallery is not available right now. You can still save your picture and post it in #vibe-sepo.'

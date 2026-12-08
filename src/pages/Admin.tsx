@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { adminAddMembers, adminDeleteMember, adminDeletePost, adminListMembers, adminListPosts, adminSetHidden, hasSession, parseMembers, signIn, signOut, type AdminPost, type MemberRow } from '../lib/adminApi.ts'
-import { friendly, photoUrl, type Kind } from '../lib/gallery.ts'
+import { adminAddMembers, adminDeleteMember, adminDeletePost, adminDeleteScore, adminListMembers, adminListPosts, adminListScores, adminSetHidden, hasSession, parseMembers, signIn, signOut, type AdminPost, type MemberRow, type ScoreRow } from '../lib/adminApi.ts'
+import { friendly, photoUrl, type Game, type Kind } from '../lib/gallery.ts'
+import { fmtTime } from '../lib/timer.ts'
 import Viewer from '../components/Viewer.tsx'
 
 const KINDS: { key: Kind | 'all'; label: string }[] = [
@@ -9,7 +10,7 @@ const KINDS: { key: Kind | 'all'; label: string }[] = [
   { key: 'meme', label: 'Memes' },
   { key: 'gingerbread', label: 'Gingerbread' },
 ]
-type Tab = 'posts' | 'members'
+type Tab = 'posts' | 'times' | 'members'
 
 export default function Admin() {
   const [authed, setAuthed] = useState(hasSession())
@@ -32,11 +33,11 @@ export default function Admin() {
         </div>
       </header>
       <nav className="adm-tabs" role="tablist" aria-label="Admin sections">
-        {([['posts', 'Pictures'], ['members', 'Usernames']] as const).map(([k, l]) => (
+        {([['posts', 'Pictures'], ['times', 'Times'], ['members', 'Usernames']] as const).map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={`chip${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>{l}</button>
         ))}
       </nav>
-      {tab === 'posts' ? <Posts onExpired={() => setAuthed(false)} /> : <Members onExpired={() => setAuthed(false)} />}
+      {tab === 'posts' ? <Posts onExpired={() => setAuthed(false)} /> : tab === 'times' ? <Times onExpired={() => setAuthed(false)} /> : <Members onExpired={() => setAuthed(false)} />}
     </div>
   )
 }
@@ -147,6 +148,63 @@ function Posts({ onExpired }: { onExpired: () => void }) {
         ))}
       </ul>
       {open !== null && <Viewer posts={shown} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}
+    </section>
+  )
+}
+
+// ---------- leaderboard times ----------
+const GAMES: { key: Game | 'all'; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'spot', label: 'Spot the Difference' },
+  { key: 'puzzle', label: 'Puzzle' },
+  { key: 'wordsearch', label: 'Word Search' },
+]
+function Times({ onExpired }: { onExpired: () => void }) {
+  const [rows, setRows] = useState<ScoreRow[] | null>(null)
+  const [game, setGame] = useState<Game | 'all'>('all')
+  const [q, setQ] = useState('')
+  const [err, setErr] = useState('')
+  const [asking, setAsking] = useState<string | null>(null)
+
+  const fail = useCallback((e: unknown) => {
+    const m = e instanceof Error ? e.message : ''
+    if (/expired|Sign in/i.test(m)) return onExpired()
+    setErr(friendly(e))
+  }, [onExpired])
+  const load = useCallback(() => { adminListScores().then((r) => { setRows(r); setErr('') }).catch(fail) }, [fail])
+  useEffect(load, [load])
+
+  const shown = useMemo(() => (rows ?? []).filter((r) => (game === 'all' || r.game === game) && (!q.trim() || r.author.toLowerCase().includes(q.trim().toLowerCase()))).sort((a, b) => a.game.localeCompare(b.game) || a.seconds - b.seconds), [rows, game, q])
+  const del = async (r: ScoreRow) => {
+    try { await adminDeleteScore(r.id); setRows((l) => l?.filter((x) => x.id !== r.id) ?? l); setAsking(null) } catch (e) { fail(e) }
+  }
+
+  return (
+    <section aria-label="Times">
+      <div className="adm-bar">
+        <div className="chips">
+          {GAMES.map((g) => <button key={g.key} type="button" className={`chip${game === g.key ? ' on' : ''}`} aria-pressed={game === g.key} onClick={() => setGame(g.key)}>{g.label}</button>)}
+        </div>
+        <input className="field adm-search" placeholder="Search by name" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search times" />
+        <button type="button" className="btn btn-ghost" onClick={load}>Refresh</button>
+      </div>
+      <p className="note">{rows ? `${shown.length} saved times. Every try is listed here; the public board shows each person's best.` : 'Loading...'}</p>
+      {err && <p className="note" role="alert">{err}</p>}
+      <ul className="member-rows">
+        {shown.map((r) => (
+          <li key={r.id}>
+            <span><strong>{r.author}</strong><em>{r.game} // {fmtTime(r.seconds)} // {new Date(r.created_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</em></span>
+            {asking === r.id ? (
+              <span className="row">
+                <button type="button" className="btn btn-danger" onClick={() => del(r)}>Yes, delete</button>
+                <button type="button" className="btn btn-ghost" onClick={() => setAsking(null)}>Cancel</button>
+              </span>
+            ) : (
+              <button type="button" className="btn btn-ghost btn-warn" onClick={() => setAsking(r.id)} aria-label={`Delete ${r.author}'s time`}>Delete</button>
+            )}
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
