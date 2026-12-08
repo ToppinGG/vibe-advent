@@ -50,7 +50,7 @@ export default function Letter() {
           </div>
           <div className="env-paper"><span /><span /><span /><span /></div>
           <div className="env-front-wrap"><div className="env-front" /></div>
-          <p className="env-addr">To the VIBE team<small>from the North Pole</small></p>
+          <p className="env-addr">To the TSE team<small>from the North Pole</small></p>
           <button type="button" className="env-seal" onClick={start} disabled={step !== 0} aria-label="Break the wax seal to open the letter">
             <span className="seal-half l"><b>V</b></span>
             <span className="seal-half r"><b>V</b></span>

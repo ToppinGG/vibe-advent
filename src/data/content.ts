@@ -79,12 +79,14 @@ export const PUZZLES: Record<number, { img: string; title: string }> = {
   15: { img: '/img/lights.jpg', title: 'Christmas lights at night' },
 }
 
+// the letter is written BY VIBE and addressed TO the whole TSE team at Amazon.
+// the body stays generic on purpose, so it works for everybody who reads it.
 export const SANTA_LETTER = {
-  to: 'Dear VIBE team,',
+  to: 'Dear TSE team,',
   body: [
-    'Another year is almost over, and what a year it was. You learned new things, you solved hard cases, you laughed in the middle of busy days and you showed up for each other.',
-    'This calendar is our small way to say thank you. Every door of this calendar had a surprise because we wanted you to stop for a minute, smile and play a little.',
-    'May the holidays bring you rest, good food, time with the people you love and a lot of well-deserved quiet. We will see you in the new year, ready for whatever comes next.',
+    'Another year is almost over. Behind every single day of it there were people who showed up, learned something new, lent a hand to a teammate and kept going when things got busy. That is what makes this team special.',
+    'This calendar is our way of saying thank you. Every door hid a small surprise because we wanted you to stop for a minute, smile and play a little, even in the middle of a busy season.',
+    'We hope the holidays bring you rest, good food, time with the people you love and plenty of well-deserved quiet. See you in the new year, ready for whatever comes next.',
   ],
   sign: 'Merry Christmas from all of us at VIBE',
 }
