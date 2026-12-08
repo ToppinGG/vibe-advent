@@ -1,11 +1,11 @@
-// the shared gallery. it lives in the same Supabase project as the other team apps, in its own
-// schema `advent` (see supabase/advent.sql). we talk to it with plain fetch so the page does not
+// the shared gallery. it lives in its own Supabase project (ToppinGG account), schema
+// `advent` (see supabase/advent.sql). we talk to it with plain fetch so the page does not
 // need the supabase client library.
 //
 // the publishable key is PUBLIC by design (it ships in the bundle). what protects the data is
 // row level security + the storage policies, not the key.
-const DEFAULT_URL = 'https://turbsofuturtlbdsabfu.supabase.co'
-const DEFAULT_KEY = 'sb_publishable_8Aw2RH64oUjhpq6R_gLRSw_HdCzbwfZ'
+const DEFAULT_URL = 'https://ccaoeoyshqznbjxhcmom.supabase.co'
+const DEFAULT_KEY = 'sb_publishable_UTpdLqL51RQhm00mLNcmNA_hQgMWeAu'
 const SB_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || DEFAULT_URL
 const KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || DEFAULT_KEY
 const BUCKET = 'advent-photos'
