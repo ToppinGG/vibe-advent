@@ -24,3 +24,12 @@ export function readAdmin(search: string): boolean {
     return false
   }
 }
+
+/** true when this browser already passed the admin gate (used by the gallery to show the Hide button) */
+export function isAdmin(): boolean {
+  try {
+    return localStorage.getItem(STORE) === '1'
+  } catch {
+    return false
+  }
+}

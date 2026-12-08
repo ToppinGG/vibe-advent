@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { MEME_PHOTOS } from '../../data/content.ts'
 import { download, drawCover, loadImage } from '../../lib/canvas.ts'
+import Gallery from '../Gallery.tsx'
+import ShareBox from '../ShareBox.tsx'
 
 const S = 800
 
@@ -29,6 +31,8 @@ export default function Meme() {
   const [top, setTop] = useState('Me in December')
   const [bottom, setBottom] = useState('Still a tamal short')
   const [img, setImg] = useState<HTMLImageElement | null>(null)
+  const [who, setWho] = useState(() => { try { return localStorage.getItem('vibe-advent-2026:name') ?? '' } catch { return '' } })
+  const [tick, setTick] = useState(0)
 
   useEffect(() => {
     let live = true
@@ -47,7 +51,7 @@ export default function Meme() {
 
   return (
     <div className="act">
-      <p>Pick a photo, write your caption and save the meme. Then post it in #vibe-sepo.</p>
+      <p>Pick a photo, write your caption, then share your meme with the team.</p>
       <canvas ref={ref} width={S} height={S} className="art-canvas" aria-label="Your meme" />
       <div className="thumbs">
         {MEME_PHOTOS.map((m, i) => (
@@ -59,8 +63,11 @@ export default function Meme() {
       <div className="ctl">
         <label className="lbl">Top text<input className="field" value={top} maxLength={48} onChange={(e) => setTop(e.target.value)} /></label>
         <label className="lbl">Bottom text<input className="field" value={bottom} maxLength={48} onChange={(e) => setBottom(e.target.value)} /></label>
-        <button type="button" className="btn" onClick={() => ref.current && download(ref.current, 'vibe-meme.png')}>Save meme</button>
+        <label className="lbl">Your name<input className="field" value={who} maxLength={40} onChange={(e) => { setWho(e.target.value); try { localStorage.setItem('vibe-advent-2026:name', e.target.value) } catch { /* not saved */ } }} /></label>
+        <button type="button" className="btn btn-ghost" onClick={() => ref.current && download(ref.current, 'vibe-meme.png')}>Save meme</button>
+        <ShareBox kind="meme" getCanvas={() => ref.current} name={who} ready={!!img} onShared={() => setTick((t) => t + 1)} />
       </div>
+      <Gallery kind="meme" refresh={tick} />
     </div>
   )
 }

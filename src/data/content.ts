@@ -57,34 +57,20 @@ export const RIDDLES: Record<number, Riddle[]> = {
   ],
 }
 
-// bingo pool: everyday december situations. a card takes 24 of these plus a free center.
-export const BINGO_POOL: string[] = [
-  'Someone says “it’s already December?!”',
-  'You hear a Christmas song at work',
-  'A group chat sends Merry Christmas',
-  'You wear something red',
-  'You see Christmas lights',
-  'Someone asks about your Dec 24 plans',
-  'A coworker brings treats',
-  'Someone shares a Christmas meme',
-  'You eat a cookie',
-  'Secret Santa gets mentioned',
-  'Heavy traffic on your way',
-  'You wrap a gift',
-  'You hear Jingle Bells',
-  'It rains in December',
-  'Someone sings a carol',
-  'You drink hot chocolate or coffee',
-  'Year-end meeting',
-  'You see a nativity portal',
-  'You say “I still haven’t bought gifts”',
-  'You watch a Christmas movie',
-  'You hear fireworks',
-  'Someone wears a Santa hat',
-  'You eat a tamal',
-  'You post a photo of your tree',
-  'A family video call',
-  'You find tinsel somewhere odd',
+// word search: Christmas movie characters. movie is shown next to each name as a clue.
+export const WORDSEARCH: { word: string; movie: string }[] = [
+  { word: 'MCCLANE', movie: 'Die Hard' },
+  { word: 'GRUBER', movie: 'Die Hard' },
+  { word: 'ARGYLE', movie: 'Die Hard' },
+  { word: 'KEVIN', movie: 'Home Alone' },
+  { word: 'BUDDY', movie: 'Elf' },
+  { word: 'GRINCH', movie: 'How the Grinch Stole Christmas' },
+  { word: 'SCROOGE', movie: 'A Christmas Carol' },
+  { word: 'GRISWOLD', movie: 'Christmas Vacation' },
+  { word: 'RALPHIE', movie: 'A Christmas Story' },
+  { word: 'RUDOLPH', movie: 'Rudolph the Red-Nosed Reindeer' },
+  { word: 'CLARENCE', movie: 'It’s a Wonderful Life' },
+  { word: 'FROSTY', movie: 'Frosty the Snowman' },
 ]
 
 // puzzle photos: file + label

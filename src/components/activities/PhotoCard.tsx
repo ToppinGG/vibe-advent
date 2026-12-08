@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { download, drawCover, loadImage } from '../../lib/canvas.ts'
+import Gallery from '../Gallery.tsx'
+import ShareBox from '../ShareBox.tsx'
 
 const STYLES = ['classic', 'chocolate and candy', 'snowy village', 'tiny and cozy', 'giant castle']
 const EXTRAS = ['gumdrops', 'candy canes', 'icing snow', 'string lights', 'a tiny snowman']
@@ -8,11 +10,12 @@ const EXTRAS = ['gumdrops', 'candy canes', 'icing snow', 'string lights', 'a tin
 export default function PhotoCard({ day, mode }: { day: number; mode: 'tree' | 'gingerbread' }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const [photo, setPhoto] = useState<HTMLImageElement | null>(null)
-  const [who, setWho] = useState('')
+  const [who, setWho] = useState(() => { try { return localStorage.getItem('vibe-advent-2026:name') ?? '' } catch { return '' } })
   const [style, setStyle] = useState(STYLES[0])
   const [extras, setExtras] = useState<string[]>([EXTRAS[0], EXTRAS[1]])
   const [copied, setCopied] = useState(false)
   const [ready, setReady] = useState(false)
+  const [tick, setTick] = useState(0)
   const title = mode === 'tree' ? 'Our Christmas tree' : 'Our gingerbread house'
 
   useEffect(() => { document.fonts.load('600 40px "Fraunces Variable"').then(() => setReady(true)) }, [])
@@ -62,7 +65,7 @@ export default function PhotoCard({ day, mode }: { day: number; mode: 'tree' | '
     <div className="act">
       {mode === 'gingerbread' && (
         <>
-          <p>Step 1: build a prompt. Step 2: paste it in your favorite AI image tool. Step 3: upload the result here to make your card.</p>
+          <p>Step 1: build a prompt. Step 2: paste it in your favorite AI image tool. Step 3: upload the result here to make your card and share it with the team.</p>
           <div className="ctl">
             <fieldset>
               <legend>Style</legend>
@@ -80,7 +83,7 @@ export default function PhotoCard({ day, mode }: { day: number; mode: 'tree' | '
           </div>
         </>
       )}
-      {mode === 'tree' && <p>Upload a photo of your Christmas tree and turn it into a card to share in #vibe-sepo.</p>}
+      {mode === 'tree' && <p>Upload a photo of your Christmas tree and turn it into a card, then share it with the team.</p>}
       <canvas ref={ref} width={800} height={1000} className="art-canvas" aria-label="Your card" />
       <div className="ctl">
         <label className="lbl">
@@ -88,11 +91,13 @@ export default function PhotoCard({ day, mode }: { day: number; mode: 'tree' | '
           <input className="field" type="file" accept="image/*" onChange={(e) => onFile(e.target.files?.[0])} />
         </label>
         <label className="lbl">
-          Your name (optional)
-          <input className="field" value={who} maxLength={30} onChange={(e) => setWho(e.target.value)} />
+          Your name
+          <input className="field" value={who} maxLength={30} onChange={(e) => { setWho(e.target.value); try { localStorage.setItem('vibe-advent-2026:name', e.target.value) } catch { /* not saved */ } }} />
         </label>
-        <button type="button" className="btn" disabled={!photo} onClick={() => ref.current && download(ref.current, `vibe-${mode}.png`)}>Save card</button>
+        <button type="button" className="btn btn-ghost" disabled={!photo} onClick={() => ref.current && download(ref.current, `vibe-${mode}.png`)}>Save card</button>
+        <ShareBox kind={mode} getCanvas={() => ref.current} name={who} ready={!!photo} onShared={() => setTick((t) => t + 1)} />
       </div>
+      <Gallery kind={mode} refresh={tick} />
     </div>
   )
 }

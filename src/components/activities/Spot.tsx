@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { SPOT, type Diff } from '../../data/content.ts'
 import { loadImage } from '../../lib/canvas.ts'
+import { getBest, saveBest, useStopwatch } from '../../lib/timer.ts'
+import TimerBadge from '../TimerBadge.tsx'
 
 const W = 560
 
@@ -41,6 +43,17 @@ export default function Spot({ day }: { day: number }) {
   const [found, setFound] = useState<number[]>([])
   const [misses, setMisses] = useState(0)
   const [flash, setFlash] = useState<{ x: number; y: number; side: 'a' | 'b' } | null>(null)
+  const [best, setBest] = useState<number | null>(() => getBest('spot'))
+  const [record, setRecord] = useState(false)
+  const all = found.length === cfg.diffs.length
+  const clock = useStopwatch(dims !== null && !all)
+
+  // time stops when the last difference is found. keep it as the best if it beats the old one
+  useEffect(() => {
+    if (!all) return
+    setRecord(saveBest('spot', clock.elapsed()))
+    setBest(getBest('spot'))
+  }, [all])
 
   useEffect(() => {
     let live = true
@@ -68,9 +81,13 @@ export default function Spot({ day }: { day: number }) {
       setTimeout(() => setFlash(null), 450)
     }
   }
+  // a hint costs 10 seconds
   const hint = () => {
     const i = cfg.diffs.findIndex((_, k) => !found.includes(k))
-    if (i >= 0) setFound((f) => [...f, i])
+    if (i >= 0) {
+      setFound((f) => [...f, i])
+      clock.addPenalty(10)
+    }
   }
   const marks = (side: 'a' | 'b') => (
     <>
@@ -80,10 +97,10 @@ export default function Spot({ day }: { day: number }) {
       {flash && flash.side === side && <span className="miss" style={{ left: `${flash.x * 100}%`, top: `${flash.y * 100}%` }} />}
     </>
   )
-  const all = found.length === cfg.diffs.length
   return (
     <div className="act">
-      <p>Five things are different in the picture on the right. Click on them, on either picture.</p>
+      <p>{cfg.diffs.length} things are different in the picture on the right. Click on them, on either picture. The clock is running.</p>
+      <TimerBadge seconds={clock.seconds} done={all} best={best} record={record} />
       <div className="spot">
         {(['a', 'b'] as const).map((s) => (
           <div key={s} className="spot-box" onClick={(e) => press(e, s)} role="presentation">
@@ -93,8 +110,8 @@ export default function Spot({ day }: { day: number }) {
         ))}
       </div>
       <div className="row">
-        <span className="note" role="status">{all ? `All ${cfg.diffs.length} found with ${misses} wrong click${misses === 1 ? '' : 's'}.` : `${found.length} of ${cfg.diffs.length} found`}</span>
-        {!all && <button type="button" className="btn btn-ghost" onClick={hint}>Show one</button>}
+        <span className="note" role="status">{all ? `All ${cfg.diffs.length} found in ${Math.floor(clock.seconds / 60)}:${String(clock.seconds % 60).padStart(2, '0')} with ${misses} wrong click${misses === 1 ? '' : 's'}.` : `${found.length} of ${cfg.diffs.length} found`}</span>
+        {!all && <button type="button" className="btn btn-ghost" onClick={hint}>Show one (+10s)</button>}
       </div>
     </div>
   )

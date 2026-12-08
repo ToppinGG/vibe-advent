@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PUZZLES } from '../../data/content.ts'
+import { fmtTime, getBest, saveBest, useStopwatch } from '../../lib/timer.ts'
+import TimerBadge from '../TimerBadge.tsx'
 
 const COLS = 4
 const ROWS = 3
@@ -24,6 +26,16 @@ export default function Puzzle({ day }: { day: number }) {
   const [peek, setPeek] = useState(false)
   const solved = useMemo(() => order.every((v, i) => v === i), [order])
   const [ratio, setRatio] = useState(1.5)
+  const [best, setBest] = useState<number | null>(() => getBest('puzzle'))
+  const [record, setRecord] = useState(false)
+  const clock = useStopwatch(!solved)
+
+  // clock stops when the puzzle is solved
+  useEffect(() => {
+    if (!solved) return
+    setRecord(saveBest('puzzle', clock.elapsed()))
+    setBest(getBest('puzzle'))
+  }, [solved])
 
   useEffect(() => {
     const i = new Image()
@@ -43,7 +55,8 @@ export default function Puzzle({ day }: { day: number }) {
   }
   return (
     <div className="act">
-      <p>Click two pieces to swap them. Rebuild the picture: {p.title}.</p>
+      <p>Click two pieces to swap them. Rebuild the picture: {p.title}. The clock is running.</p>
+      <TimerBadge seconds={clock.seconds} done={solved} best={best} record={record} />
       <div className="puzzle" style={{ aspectRatio: String(ratio), gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
         {order.map((piece, pos) => (
           <button
@@ -62,11 +75,11 @@ export default function Puzzle({ day }: { day: number }) {
         {peek && <div className="peek" style={{ backgroundImage: `url(${p.img})` }} aria-hidden="true" />}
       </div>
       <div className="row">
-        <span className="note" role="status">{solved ? `Solved in ${moves} moves.` : `${moves} moves`}</span>
+        <span className="note" role="status">{solved ? `Solved in ${fmtTime(clock.seconds)} and ${moves} moves.` : `${moves} moves`}</span>
         <button type="button" className="btn btn-ghost" onPointerDown={() => setPeek(true)} onPointerUp={() => setPeek(false)} onPointerLeave={() => setPeek(false)} onBlur={() => setPeek(false)}>
           Hold to peek
         </button>
-        <button type="button" className="btn btn-ghost" onClick={() => { setOrder(shuffled()); setMoves(0); setSel(null) }}>
+        <button type="button" className="btn btn-ghost" onClick={() => { setOrder(shuffled()); setMoves(0); setSel(null); setRecord(false); clock.reset() }}>
           Shuffle again
         </button>
       </div>

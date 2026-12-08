@@ -1,6 +1,6 @@
 import Trivia from './activities/Trivia.tsx'
 import Riddle from './activities/Riddle.tsx'
-import Bingo from './activities/Bingo.tsx'
+import WordSearch from './activities/WordSearch.tsx'
 import Puzzle from './activities/Puzzle.tsx'
 import Playlist from './activities/Playlist.tsx'
 import Letter from './activities/Letter.tsx'
@@ -15,7 +15,7 @@ export default function Activity({ format, day, slot }: { format: string; day: n
   switch (format) {
     case 'trivia': return <Trivia day={slot} />
     case 'riddle': return <Riddle day={slot} />
-    case 'bingo': return <Bingo day={slot} />
+    case 'wordsearch': return <WordSearch />
     case 'puzzle': return <Puzzle day={slot} />
     case 'playlist': return <Playlist />
     case 'santa': return <Letter />

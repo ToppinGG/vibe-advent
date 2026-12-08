@@ -6,7 +6,7 @@ import Activity from './Activity.tsx'
 
 // header photo per format, all real photos from /public/img
 const BANNER: Record<string, string> = {
-  trivia: 'lights', riddle: 'sky', bingo: 'cookies', puzzle: 'sky', playlist: 'lights', santa: 'santa',
+  trivia: 'lights', riddle: 'sky', wordsearch: 'cookies', puzzle: 'sky', playlist: 'lights', santa: 'santa',
   sphere: 'baubles', snowman: 'sky', spot: 'tree', meme: 'cookies', tree: 'tree', gingerbread: 'ginger',
 }
 

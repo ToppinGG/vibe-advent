@@ -43,3 +43,17 @@ export function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): 
   if (line) out.push(line)
   return out
 }
+
+/** canvas -> jpeg blob, scaled down to `maxW` wide (keeps the ratio). jpeg because every browser can encode it */
+export function toJpeg(cv: HTMLCanvasElement, maxW: number, quality = 0.86): Promise<Blob> {
+  const s = Math.min(1, maxW / cv.width)
+  const out = document.createElement('canvas')
+  out.width = Math.round(cv.width * s)
+  out.height = Math.round(cv.height * s)
+  const ctx = out.getContext('2d')!
+  // jpeg has no alpha: paint a cream background first
+  ctx.fillStyle = '#f1e8d4'
+  ctx.fillRect(0, 0, out.width, out.height)
+  ctx.drawImage(cv, 0, 0, out.width, out.height)
+  return new Promise((res, rej) => out.toBlob((b) => (b ? res(b) : rej(new Error('could not encode the picture'))), 'image/jpeg', quality))
+}

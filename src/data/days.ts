@@ -12,7 +12,7 @@ const SCHEDULE: { key: string; slot: number }[] = [
   { key: 'playlist', slot: 5 }, // 17
   { key: 'snowman', slot: 6 }, // 18
   { key: 'puzzle', slot: 7 }, // 19
-  { key: 'bingo', slot: 8 }, // 20
+  { key: 'wordsearch', slot: 8 }, // 20
   { key: 'tree', slot: 9 }, // 21
   { key: 'meme', slot: 13 }, // 22
   { key: 'gingerbread', slot: 12 }, // 23

@@ -21,7 +21,7 @@ export const FORMATS: Record<string, Format> = {
   playlist: { key: 'playlist', title: 'Christmas Playlist', blurb: 'Discover a Christmas playlist.', kind: 'watch' },
   snowman: { key: 'snowman', title: 'Build Your Snowman', blurb: 'Customize your own digital snowman.', kind: 'play' },
   puzzle: { key: 'puzzle', title: 'Christmas Puzzle', blurb: 'Complete a digital jigsaw puzzle.', kind: 'play' },
-  bingo: { key: 'bingo', title: 'Christmas Bingo', blurb: 'Fill a card with typical December situations.', kind: 'play' },
+  wordsearch: { key: 'wordsearch', title: 'Christmas Word Search', blurb: 'Find the Christmas movie characters.', kind: 'play' },
   tree: { key: 'tree', title: 'Show Us Your Christmas Tree', blurb: 'Share a photo of your Christmas tree.', kind: 'share' },
   gingerbread: { key: 'gingerbread', title: 'AI Gingerbread House', blurb: 'Design a gingerbread house using AI.', kind: 'share' },
   meme: { key: 'meme', title: 'Christmas Meme Challenge', blurb: 'Share or create a Christmas meme.', kind: 'share' },
