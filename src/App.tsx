@@ -119,6 +119,7 @@ export default function App() {
                 ? `All ${DAYS} doors are open. Revisit any day you missed.`
                 : `${doorsCount(openCount)} of ${DAYS} doors are open. A new one opens every day at midnight.`}
           </p>
+          <a className="collage-link" href="/collage">See the team collage</a>
         </div>
       </header>
 

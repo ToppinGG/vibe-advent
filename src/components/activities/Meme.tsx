@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { MEME_PHOTOS } from '../../data/content.ts'
 import { download, drawCover, loadImage } from '../../lib/canvas.ts'
 import Gallery from '../Gallery.tsx'
+import NameField from '../NameField.tsx'
 import ShareBox from '../ShareBox.tsx'
 
 const S = 800
@@ -63,7 +64,7 @@ export default function Meme() {
       <div className="ctl">
         <label className="lbl">Top text<input className="field" value={top} maxLength={48} onChange={(e) => setTop(e.target.value)} /></label>
         <label className="lbl">Bottom text<input className="field" value={bottom} maxLength={48} onChange={(e) => setBottom(e.target.value)} /></label>
-        <label className="lbl">Your name<input className="field" value={who} maxLength={40} onChange={(e) => { setWho(e.target.value); try { localStorage.setItem('vibe-advent-2026:name', e.target.value) } catch { /* not saved */ } }} /></label>
+        <NameField label="Your name" value={who} onChange={(v) => { setWho(v); try { localStorage.setItem('vibe-advent-2026:name', v) } catch { /* not saved */ } }} />
         <button type="button" className="btn btn-ghost" onClick={() => ref.current && download(ref.current, 'vibe-meme.png')}>Save meme</button>
         <ShareBox kind="meme" getCanvas={() => ref.current} name={who} ready={!!img} onShared={() => setTick((t) => t + 1)} />
       </div>

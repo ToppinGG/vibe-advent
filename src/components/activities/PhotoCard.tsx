@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { download, drawCover, loadImage } from '../../lib/canvas.ts'
 import Gallery from '../Gallery.tsx'
+import NameField from '../NameField.tsx'
 import ShareBox from '../ShareBox.tsx'
 
 const STYLES = ['classic', 'chocolate and candy', 'snowy village', 'tiny and cozy', 'giant castle']
@@ -90,10 +91,7 @@ export default function PhotoCard({ day, mode }: { day: number; mode: 'tree' | '
           {mode === 'tree' ? 'Your tree photo' : 'Your AI gingerbread image'}
           <input className="field" type="file" accept="image/*" onChange={(e) => onFile(e.target.files?.[0])} />
         </label>
-        <label className="lbl">
-          Your name
-          <input className="field" value={who} maxLength={30} onChange={(e) => { setWho(e.target.value); try { localStorage.setItem('vibe-advent-2026:name', e.target.value) } catch { /* not saved */ } }} />
-        </label>
+        <NameField label="Your name" value={who} maxLength={30} onChange={(v) => { setWho(v); try { localStorage.setItem('vibe-advent-2026:name', v) } catch { /* not saved */ } }} />
         <button type="button" className="btn btn-ghost" disabled={!photo} onClick={() => ref.current && download(ref.current, `vibe-${mode}.png`)}>Save card</button>
         <ShareBox kind={mode} getCanvas={() => ref.current} name={who} ready={!!photo} onShared={() => setTick((t) => t + 1)} />
       </div>

@@ -2,14 +2,14 @@
 -- VIBE Advent Calendar :: galeria de fotos que sube la gente
 -- (Show Us Your Tree, Meme Challenge, AI Gingerbread House)
 --
--- ADITIVO y aislado en el schema `advent`: NO toca `public` (Akira), `faroles`
--- ni `embrujada`. Idempotente (se puede correr varias veces).
+-- Vive aislado en el schema `advent` (proyecto Supabase propio, cuenta ToppinGG).
+-- Idempotente: se puede correr varias veces.
 --
 -- COMO CORRERLO:
 --   1. Supabase Dashboard > SQL Editor > pegar TODO este archivo > Run.
 --   2. Project Settings > API > "Exposed schemas": agregar `advent` y guardar.
---   3. Leer la llave de moderacion (para el boton Hide del modo admin):
---        select value from advent.settings where key = 'mod_key';
+--   3. Crear el usuario admin (Authentication > Users) y agregarlo:
+--        insert into advent.admins (user_id) select id from auth.users where email = '<correo>';
 -- ============================================================================
 
 create schema if not exists advent;
@@ -65,42 +65,90 @@ drop policy if exists posts_public_insert on advent.posts;
 create policy posts_public_insert on advent.posts
   for insert with check (hidden = false);
 
--- 4. Moderacion: ocultar / mostrar con una llave secreta ----------------------------
---    La llave vive en advent.settings, que el cliente NO puede leer (sin grants).
-create table if not exists advent.settings (
-  key   text primary key,
-  value text not null
+-- 4. Admins del panel /admin --------------------------------------------------------
+--    Son usuarios reales de Supabase Auth (Authentication > Users) que ademas estan
+--    en esta tabla. Nada de claves metidas en el codigo.
+create table if not exists advent.admins (
+  user_id uuid primary key references auth.users (id) on delete cascade
 );
-alter table advent.settings enable row level security;
-insert into advent.settings (key, value)
-  values ('mod_key', replace(gen_random_uuid()::text, '-', ''))
-  on conflict (key) do nothing;
+alter table advent.admins enable row level security;
 
-create or replace function advent.set_hidden(p_id uuid, p_key text, p_hidden boolean)
-returns void
-language plpgsql
+create or replace function advent.is_admin()
+returns boolean
+language sql
+stable
 security definer
 set search_path = advent
 as $$
-begin
-  if p_key is null or p_key <> (select value from advent.settings where key = 'mod_key') then
-    raise exception 'not_allowed';
-  end if;
-  update advent.posts set hidden = p_hidden where id = p_id;
-end;
+  select exists (select 1 from advent.admins a where a.user_id = auth.uid());
 $$;
 
--- 5. Grants --------------------------------------------------------------------------
---    Insert solo de las columnas que el cliente puede mandar (created_at y hidden
---    los pone la base).
+drop policy if exists admins_self_read on advent.admins;
+create policy admins_self_read on advent.admins
+  for select to authenticated using (user_id = auth.uid());
+
+-- los admins ven TODO (tambien lo oculto), pueden ocultar y borrar publicaciones
+drop policy if exists posts_admin_read on advent.posts;
+create policy posts_admin_read on advent.posts
+  for select to authenticated using (advent.is_admin());
+
+drop policy if exists posts_admin_update on advent.posts;
+create policy posts_admin_update on advent.posts
+  for update to authenticated using (advent.is_admin()) with check (advent.is_admin());
+
+drop policy if exists posts_admin_delete on advent.posts;
+create policy posts_admin_delete on advent.posts
+  for delete to authenticated using (advent.is_admin());
+
+-- 5. Lista de usernames del equipo -----------------------------------------------------
+--    Solo los admins la leen y editan. El publico solo puede AUTOCOMPLETAR con
+--    search_members (devuelve pocas coincidencias, nunca la lista completa).
+create table if not exists advent.members (
+  username   text primary key check (username ~ '^[a-z][a-z0-9._-]{1,29}$'),
+  name       text check (name is null or char_length(btrim(name)) between 1 and 60),
+  created_at timestamptz not null default now()
+);
+alter table advent.members enable row level security;
+
+drop policy if exists members_admin_all on advent.members;
+create policy members_admin_all on advent.members
+  for all to authenticated using (advent.is_admin()) with check (advent.is_admin());
+
+create or replace function advent.search_members(p_q text)
+returns table (username text, name text)
+language sql
+stable
+security definer
+set search_path = advent
+as $$
+  select m.username, m.name
+  from advent.members m
+  where char_length(btrim(p_q)) >= 2
+    and (starts_with(lower(m.username), lower(btrim(p_q)))
+         or position(lower(btrim(p_q)) in lower(coalesce(m.name, ''))) > 0)
+  order by m.username
+  limit 8;
+$$;
+
+-- limpieza del esquema anterior (moderacion con llave secreta)
+drop function if exists advent.set_hidden(uuid, text, boolean);
+drop table if exists advent.settings;
+
+-- 6. Grants ---------------------------------------------------------------------------------
+--    Insert publico solo de las columnas que el cliente puede mandar (created_at y
+--    hidden los pone la base).
 grant usage on schema advent to anon, authenticated;
 grant select on advent.posts to anon, authenticated;
 grant insert (id, kind, author, caption, storage_path, thumb_path) on advent.posts to anon, authenticated;
-revoke all on advent.settings from anon, authenticated;
-revoke all on function advent.set_hidden(uuid, text, boolean) from public;
-grant execute on function advent.set_hidden(uuid, text, boolean) to anon, authenticated;
+grant update (hidden), delete on advent.posts to authenticated;
+grant select on advent.admins to authenticated;
+grant select, insert, update, delete on advent.members to authenticated;
+revoke all on function advent.is_admin() from public;
+grant execute on function advent.is_admin() to anon, authenticated;
+revoke all on function advent.search_members(text) from public;
+grant execute on function advent.search_members(text) to anon, authenticated;
 
--- 6. Storage: bucket publico exclusivo, solo JPEG, max 2 MB ----------------------------
+-- 7. Storage: bucket publico exclusivo, solo JPEG, max 2 MB ----------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('advent-photos', 'advent-photos', true, 2097152, array['image/jpeg'])
 on conflict (id) do update
@@ -120,3 +168,9 @@ create policy advent_obj_insert on storage.objects
     bucket_id = 'advent-photos'
     and name ~ '^(tree|meme|gingerbread)/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(-t)?\.jpg$'
   );
+
+-- los admins pueden borrar archivos del bucket (al eliminar una publicacion)
+drop policy if exists advent_obj_admin_delete on storage.objects;
+create policy advent_obj_admin_delete on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'advent-photos' and advent.is_admin());

@@ -6,9 +6,9 @@
 // row level security + the storage policies, not the key.
 const DEFAULT_URL = 'https://ccaoeoyshqznbjxhcmom.supabase.co'
 const DEFAULT_KEY = 'sb_publishable_UTpdLqL51RQhm00mLNcmNA_hQgMWeAu'
-const SB_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || DEFAULT_URL
-const KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || DEFAULT_KEY
-const BUCKET = 'advent-photos'
+export const SB_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || DEFAULT_URL
+export const KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || DEFAULT_KEY
+export const BUCKET = 'advent-photos'
 
 export type Kind = 'tree' | 'meme' | 'gingerbread'
 export interface Post {
@@ -21,12 +21,12 @@ export interface Post {
   created_at: string
 }
 
-const auth = { apikey: KEY, Authorization: `Bearer ${KEY}` }
+export const auth = { apikey: KEY, Authorization: `Bearer ${KEY}` }
 
 export const photoUrl = (path: string): string => `${SB_URL}/storage/v1/object/public/${BUCKET}/${path}`
 
 /** pulls the readable part out of a PostgREST / storage error body */
-async function failure(r: Response): Promise<Error> {
+export async function failure(r: Response): Promise<Error> {
   let msg = `${r.status}`
   try {
     const j = await r.json()
@@ -66,14 +66,28 @@ export async function sharePost(p: { kind: Kind; author: string; caption: string
   if (!r.ok) throw await failure(r)
 }
 
-/** moderation: hide or show a post. needs the secret mod key from the advent.settings table */
-export async function setHidden(id: string, key: string, hidden: boolean): Promise<void> {
-  const r = await fetch(`${SB_URL}/rest/v1/rpc/set_hidden`, {
+/** every shared picture of every activity, newest first (the collage) */
+export async function listAllPosts(limit = 300): Promise<Post[]> {
+  const q = `hidden=eq.false&select=id,kind,author,caption,storage_path,thumb_path,created_at&order=created_at.desc&limit=${limit}`
+  const r = await fetch(`${SB_URL}/rest/v1/posts?${q}`, { headers: { ...auth, 'Accept-Profile': 'advent' } })
+  if (!r.ok) throw await failure(r)
+  return r.json()
+}
+
+export interface Member {
+  username: string
+  name: string | null
+}
+/** name autocomplete: the server only answers with a few matches, never the whole list */
+export async function searchMembers(q: string): Promise<Member[]> {
+  if (q.trim().length < 2) return []
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/search_members`, {
     method: 'POST',
     headers: { ...auth, 'Content-Type': 'application/json', 'Content-Profile': 'advent' },
-    body: JSON.stringify({ p_id: id, p_key: key, p_hidden: hidden }),
+    body: JSON.stringify({ p_q: q.trim() }),
   })
-  if (!r.ok) throw await failure(r)
+  if (!r.ok) return []
+  return r.json()
 }
 
 /** turns a raw error into something a person can act on */
@@ -81,7 +95,6 @@ export function friendly(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e)
   if (m.includes('too_many_posts')) return 'You already shared 5 pictures here. That is the limit.'
   if (m.includes('slow_down')) return 'Lots of pictures right now. Try again in a few minutes.'
-  if (m.includes('not_allowed')) return 'That moderation key is not right.'
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'No connection. Check your internet and try again.'
   return 'The gallery is not available right now. You can still save your picture and post it in #vibe-sepo.'
 }
